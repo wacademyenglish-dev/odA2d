@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFLIX Masterclass: The Trojan War (A2)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Orbitron:wght@700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        window.onerror = function(msg, url, line, col, error) {
+            var errDiv = document.createElement('div');
+            errDiv.style.cssText = 'position:fixed; top:10%; left:10%; right:10%; z-index:999999; background:red; color:white; padding:20px; font-size:24px; border-radius:10px; border:2px solid white; box-shadow: 0 0 50px red;';
+            errDiv.innerHTML = '<strong>JS Error:</strong> ' + msg + '<br>Line: ' + line + ':' + col;
+            document.body.appendChild(errDiv);
+        };
+
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        epic: ['Cinzel', 'serif'],
+                        tech: ['Orbitron', 'sans-serif'],
+                        literary: ['"Playfair Display"', 'serif'],
+                        ui: ['Inter', 'sans-serif']
+                    },
+                    keyframes: {
+                        shake: {
+                            '0%, 100%': { transform: 'translateX(0)' },
+                            '10%, 30%, 50%, 70%, 90%': { transform: 'translateX(-5px)' },
+                            '20%, 40%, 60%, 80%': { transform: 'translateX(5px)' }
+                        }
+                    },
+                    animation: {
+                        shake: 'shake 0.5s cubic-bezier(.36,.07,.19,.97) both'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --netflix-red: #E50914;
+            --gold: #D4AF37;
+            --glass-bg: rgba(10, 10, 12, 0.5);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-glow: rgba(229, 9, 20, 0.2);
+        }
+
+        body {
+            background-color: #050505; color: #e5e5e5; font-family: 'Inter', sans-serif;
+            overflow: hidden; margin: 0; min-height: 100vh; user-select: none;
+        }
+
+        .ambient-engine {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; overflow: hidden;
+        }
+        
+        .epic-bg {
+            position: absolute; inset: 0;
+            background-image: url('bg.jpg'); background-size: cover; background-position: center;
+            opacity: 0.6; mix-blend-mode: multiply; filter: contrast(1.2) brightness(0.9);
+            transform: scale(1.05); animation: slowPan 60s infinite alternate linear;
+        }
+
+        .orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.6; animation: float 20s infinite ease-in-out alternate; }
+        .orb-1 { width: 600px; height: 600px; background: var(--netflix-red); top: -100px; left: -100px; animation-delay: 0s; }
+        .orb-2 { width: 500px; height: 500px; background: var(--gold); bottom: -100px; right: -50px; animation-delay: -5s; opacity: 0.4; }
+
+        .glass-layer { position: absolute; inset: 0; backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); background: rgba(5, 5, 10, 0.4); z-index: 1; }
+
+        @keyframes slowPan { 0% { transform: scale(1.05) translate(0, 0); } 100% { transform: scale(1.1) translate(-2%, 2%); } }
+        @keyframes float { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(100px, 100px) scale(1.2); } }
+
+        .slide { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; display: none; opacity: 0; flex-direction: column; justify-content: center; align-items: center; padding: 2rem; box-sizing: border-box; z-index: 10; overflow-y: auto; }
+        .slide.active { display: flex !important; opacity: 1 !important; animation: cinematicFadeIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards !important; }
+        .page-content { width: 100%; max-width: 1200px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin: auto; padding-top: 5rem; padding-bottom: 6rem; position: relative; z-index: 10;}
+        
+        @keyframes cinematicFadeIn { from { opacity: 0; transform: scale(0.98) translateY(20px); filter: blur(10px); } to { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); } }
+
+        .glass-panel {
+            background: var(--glass-bg); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border); border-radius: 20px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255,255,255,0.05);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .glass-panel:hover:not(.no-hover) {
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.8), inset 0 0 30px var(--glass-glow); border-color: rgba(229, 9, 20, 0.4); transform: translateY(-5px);
+        }
+        
+        .btn-glass {
+            background: rgba(229, 9, 20, 0.25); backdrop-filter: blur(15px); border: 1px solid rgba(229, 9, 20, 0.6); color: white; font-family: 'Inter', sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: 2px;
+            transition: all 0.3s ease; border-radius: 10px; cursor: pointer; box-shadow: 0 0 25px rgba(229, 9, 20, 0.3);
+        }
+        .btn-glass:hover { background: var(--netflix-red); box-shadow: 0 0 40px rgba(229, 9, 20, 0.7); transform: scale(1.05); }
+
+        .oracle-scene { width: 320px; height: 420px; perspective: 1200px; margin: 2rem auto; }
+        .oracle-carousel { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .oracle-card { position: absolute; width: 320px; height: 420px; left: 0; top: 0; transform-origin: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 2rem; backface-visibility: hidden; }
+        .oracle-card .front { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 2rem; border-radius: 16px; backface-visibility: hidden; background: rgba(20,20,20,0.6); border: 1px solid var(--gold); box-shadow: inset 0 0 30px rgba(212,175,55,0.2); }
+        
+        .builder-zone { min-height: 120px; border: 2px dashed rgba(255,255,255,0.3); border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 1.5rem; transition: 0.4s; }
+        .builder-zone.success { border-color: #10b981; background: rgba(16, 185, 129, 0.15); box-shadow: 0 0 40px rgba(16, 185, 129, 0.4); }
+        .glass-block { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3); padding: 1rem 2rem; border-radius: 10px; font-family: 'Cinzel', serif; font-size: 1.8rem; font-weight: bold; cursor: pointer; transition: 0.3s; backdrop-filter: blur(15px); box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+        .glass-block:hover { background: rgba(255,255,255,0.25); transform: translateY(-4px) scale(1.05); }
+        .glass-block.used { opacity: 0.15; pointer-events: none; transform: scale(0.95); }
+
+        #top-nav { position: fixed; top: 0; left: 0; width: 100%; height: 80px; display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; z-index: 100; background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, transparent 100%); }
+        #bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 90px; display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; z-index: 100; background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 100%); }
+        #progress-bar { position: absolute; top: 0; left: 0; height: 3px; background: rgba(255,255,255,0.1); width: 100%; }
+        #progress-fill { height: 100%; background: var(--netflix-red); width: 0%; transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 0 20px var(--netflix-red); }
+        .nav-arrow { background: none; border: none; color: rgba(255,255,255,0.3); font-size: 2rem; cursor: pointer; transition: 0.3s; }
+        .nav-arrow:hover { color: white; transform: scale(1.3); text-shadow: 0 0 20px white; }
+    </style>
+</head>
+<body class="selection:bg-red-900 selection:text-white">
+
+    <div class="ambient-engine">
+        <div class="epic-bg"></div>
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="glass-layer"></div>
+    </div>
+
+    <header id="top-nav">
+        <div class="flex items-center gap-4 min-w-0 ml-4">
+            <div class="w-3 h-3 rounded-full bg-[#E50914] shadow-[0_0_15px_#E50914] flex-shrink-0" id="status-dot"></div>
+            <span class="font-tech text-sm md:text-base tracking-[0.4em] text-[#E50914] font-black uppercase hidden sm:block drop-shadow-[0_0_8px_rgba(229,9,20,0.6)]">W O L F F L I X</span>
+            <span class="text-gray-600 mx-1 -mt-1 text-xl font-light">|</span>
+            <span class="font-epic text-base tracking-[0.15em] text-[#d4d4d8] uppercase truncate text-shadow-md">THE TROJAN WAR (A2)</span>
+        </div>
+    </header>
+
+    <nav id="bottom-nav">
+        <div id="progress-bar"><div id="progress-fill"></div></div>
+        <button id="btn-prev" class="nav-arrow" onclick="prevSlide()">❮</button>
+        <div class="flex flex-col items-center gap-1">
+            <span id="page-indicator" class="font-tech text-xs tracking-[0.3em] text-gray-400 font-bold uppercase">01 / 25</span>
+        </div>
+        <button id="btn-next" class="nav-arrow" onclick="nextSlide()">❯</button>
+    </nav>
+
+    <main id="slides-container"></main>
+
+    <script>
+        const slidesData = [
+            // 01-03: Prologue
+            { type: 'cover', title: 'THE TROJAN WAR', subtitle: 'A2 MASTERCLASS', poster: 'https://www.movieposters.com/cdn/shop/files/odyssey_ver2_1024x1024.jpg?v=1767639159', btnText: 'ENTER THE BATTLEFIELD' },
+            { type: 'info', title: 'THE FALL OF TROY', subtitle: 'The Lore', content: '<p class="mb-6 text-3xl">The Greeks fought the Trojans for 10 long years.</p><p class="text-3xl">Many heroes fell in battle. The blood of kings soaked the earth.</p>' },
+            { type: 'info', title: 'THE JOURNEY HOME', subtitle: 'The Lore', content: '<p class="mb-6 text-3xl">Odysseus survived the war and started his journey back to Ithaca.</p><p class="text-3xl text-red-400 font-bold">But he angered the immortal gods.</p>' },
+            
+            // 04-06: Oracle
+            { type: 'oracle-intro', title: 'THE ORACLE', subtitle: 'Spin the wheel of fate. Reveal your past.', btnText: 'CONSULT THE FATES' },
+            { type: 'oracle-interaction', title: 'THE PROPHECY', subtitle: 'Spin the 3D Carousel' },
+            { type: 'info', title: 'YOUR PAST REVEALED', subtitle: 'Reflection', content: '<p class="text-3xl">The Oracle has spoken.</p><p class="mt-8 text-2xl text-gray-400">Our past actions define our destiny.</p>' },
+            
+            // 07: The Lexicon Forge (Vocab condensed)
+            { type: 'vocab-matcher', title: 'DECRYPT THE LEXICON', subtitle: 'Click a word, then click its meaning.', pairs: [
+                { id: '1', word: 'WAR', def: 'A state of armed conflict between countries.', fu: 'What is the most famous war in history?' },
+                { id: '2', word: 'SWORD', def: 'A weapon with a long metal blade.', fu: 'Did you ever play with toy swords as a child?' },
+                { id: '3', word: 'BLOOD', def: 'The red liquid in your body.', fu: 'Are you afraid of blood?' },
+                { id: '4', word: 'GODS', def: 'Immortal beings like Zeus and Poseidon.', fu: 'Do you know any Greek Gods?' }
+            ]},
+
+            // 08: Pre-Trailer Discussion (B1 Alignment)
+            { type: 'discussion', title: 'PRE-MOVIE DEBATE', subtitle: 'The Wrath of Troy', emoji: '⚔️', question: 'Before we watch the chaos of Troy, let\'s think: Is war sometimes necessary, or is there always another way?', prompts: ['"War is necessary when..."', '"There is always another way because..."', '"In the past, war was..."'] },
+
+            // 09-10: ACTIVE LISTENING PREP (B1 INSPIRATION)
+            { type: 'info', title: 'THE SCRIPT', subtitle: 'Active Listening', content: '<p class="text-4xl text-white drop-shadow-xl italic font-epic">"Listen closely to the words of the gods."</p><p class="text-2xl text-gray-300 mt-8 leading-relaxed max-w-4xl mx-auto">Before we watch the trailer, you need to decode some critical phrases. <span class="text-[#D4AF37] font-bold">Click the censored lines</span> on the next page to reveal the vocabulary and prepare yourself.</p>' },
+            { type: 'directors-cut', title: 'ACTIVE LISTENING', subtitle: 'Click to reveal the trailer quotes.', script: [
+                { speaker: "Voice in the dark", line: '"The gods don\'t speak in ways we understand."', insightTitle: 'Vocabulary Insight', insightText: 'Gods: Immortal beings that control destiny.', prompt: 'Do you believe destiny is controlled by someone else, or by you?' },
+                { speaker: "Greek Soldier", line: '"Who doesn\'t understand pain? Or blood?"', insightTitle: 'Grammar Insight', insightText: 'Present Simple Question: Used for general facts.', prompt: 'Why is pain a universal language?' },
+                { speaker: "Odysseus", line: '"The gods told you."', insightTitle: 'Grammar Insight', insightText: 'TOLD is the irregular past tense of TELL.', prompt: 'What is the most important thing someone ever told you?' },
+                { speaker: "Odysseus", line: '"Then I defy the gods."', insightTitle: 'Vocabulary Insight', insightText: 'Defy: To openly resist or refuse to obey.', prompt: 'Did you ever defy a rule because you thought it was wrong?' }
+            ]},
+
+            // 11-12: Trailer
+            { type: 'wow', title: 'THE WRATH OF THE GODS', subtitle: 'The sea turns against you. The trailer begins.', btnText: 'DEFY THE GODS' },
+            { type: 'video', title: 'Screening Room', subtitle: 'Watch the epic journey begin...', videoId: 'AyIZ9tiiN8I' },
+            
+            // 13: Post-Trailer Discussion
+            { type: 'discussion', title: 'POST-MOVIE DEBATE', subtitle: 'Initial Reactions', emoji: '🎬', question: 'What was the most intense moment of the trailer? How would you describe the emotions of the soldiers?', prompts: ['"The most intense moment was when..."', '"I think the soldiers felt..."', '"Odysseus looked very..."'] },
+
+            // 14-18: Grammar
+            { type: 'grammar', title: 'THE PAST SIMPLE', subtitle: 'Actions that are finished.', content: '<p class="text-3xl mb-12">We use the Past Simple to talk about completed actions in the past.</p><div class="glass-panel p-12 inline-block"><p class="text-6xl font-literary italic drop-shadow-lg">"The Greeks <span class="text-red-500 font-bold">fought</span> for 10 years."</p></div>' },
+            { type: 'grammar-grid', title: 'REGULAR VERBS', subtitle: 'Just add -ED', desc: 'Most verbs in English are regular. You just add <strong class="text-red-500">-ED</strong> at the end.', verbs: [ {v:"WANT", p:"WANTED"}, {v:"KILL", p:"KILLED"}, {v:"WAIT", p:"WAITED"}, {v:"RETURN", p:"RETURNED"} ] },
+            { type: 'grammar-grid', title: 'IRREGULAR VERBS', subtitle: 'The Rebels', desc: 'Some verbs completely change their form in the past. You must memorize them!', verbs: [ {v:"GO", p:"WENT"}, {v:"TELL", p:"TOLD"}, {v:"SPEAK", p:"SPOKE"}, {v:"FIGHT", p:"FOUGHT"} ] },
+            { type: 'grammar', title: 'THE NEGATIVE PAST', subtitle: 'Using DID NOT (DIDN\'T)', content: '<p class="text-3xl mb-8">To make a negative sentence in the past, use <strong class="text-red-500 text-5xl drop-shadow-md mx-2">DIDN\'T</strong>.<br><span class="text-gray-400 text-2xl mt-8 block border-t border-white/10 pt-8">CRITICAL RULE: The main verb returns to the Present!</span></p><div class="glass-panel p-16 inline-block border-l-4 border-red-500 mt-8"><p class="text-6xl font-literary italic">He <span class="text-red-500 font-bold drop-shadow-md">didn\'t know</span> his father.</p></div>' },
+            { type: 'grammar', title: 'THE QUESTION PAST', subtitle: 'Using DID', content: '<p class="text-3xl mb-8">To ask a question in the past, put <strong class="text-red-500 text-5xl drop-shadow-md mx-2">DID</strong> before the subject.<br><span class="text-gray-400 text-2xl mt-8 block border-t border-white/10 pt-8">CRITICAL RULE: The main verb returns to the Present!</span></p><div class="glass-panel p-16 inline-block border-l-4 border-red-500 mt-8"><p class="text-6xl font-literary italic"><span class="text-red-500 font-bold drop-shadow-md">Did</span> he <span class="text-red-500 font-bold drop-shadow-md">survive</span> the storm?</p></div>' },
+            
+            // 19-20: Grammar Challenge & Storytelling (War Room)
+            { type: 'grammar-challenge', title: 'THE WAR ROOM', subtitle: 'Grammar Challenge', desc: 'Find and fix the 3 errors in the past simple.', errors: [ {bad: 'Did you went to Troy?', good: 'Did you GO to Troy?'}, {bad: 'They didn\'t fought the gods.', good: 'They didn\'t FIGHT the gods.'}, {bad: 'Odysseus tryed to return home.', good: 'Odysseus TRIED to return home.'} ]},
+            { type: 'discussion', title: 'STORYTELLING', subtitle: 'The Day Before', emoji: '⚔️', question: 'Imagine you are a Greek soldier. Use the past simple to describe what you did yesterday.', prompts: ['"Yesterday, I woke up and..."', '"We fought the Trojans, and then..."', '"I didn\'t see my family, but I..."'] },
+            
+            // 21-22: Glass Builder
+            { type: 'info', title: 'SYNTAX FORGE', subtitle: 'Glass Builder', content: '<p class="text-4xl italic mb-8">"Only the wise can assemble the pieces of the past."</p><p class="text-2xl text-gray-400">Get ready to build a past simple sentence.</p>' },
+            { type: 'builder', title: 'GLASS BUILDER', subtitle: 'Translate: "Você viu o monstro?"' },
+
+            // 23-24: More Debates
+            { type: 'discussion', title: 'DEBATE', subtitle: 'Destiny vs Free Will', emoji: '⚡', question: '"Then I defy the gods." Odysseus decided to fight his destiny. Did you ever defy a rule or a strong authority in your life?', prompts: ['"Yes, I defied a rule when..."', '"I didn\'t agree with my boss, so I..."', '"No, I always followed the rules because..."'] },
+            { type: 'discussion', title: 'LEADERSHIP', subtitle: 'The King of Ithaca', emoji: '👑', question: 'Odysseus survived, but many of his men died. Was he a good leader? What makes a good leader in difficult times?', prompts: ['"A good leader always..."', '"He wasn\'t a good leader because he didn\'t..."', '"In difficult times, a leader needs to..."'] },
+            
+            // 25: End
+            { type: 'end', title: 'SURVIVOR OF TROY', subtitle: 'A2 COMPLETED', content: 'You mastered the Past Simple, Regular and Irregular Verbs, and the Tragedy of War. The blood of Troy is behind you.', btnText: 'CLAIM VICTORY' }
+        ];
+
+        const container = document.getElementById('slides-container');
+        
+        // Oracle Data
+        let oracleQuestions = [
+            "What did you do yesterday?",
+            "What was the hardest thing you did in your past?",
+            "Did you travel last year? Where to?",
+            "Who was your best friend when you were a child?",
+            "What did you eat for dinner last night?",
+            "Did you watch a movie last week? Which one?"
+        ];
+        
+        let htmlStr = "";
+
+        slidesData.forEach((slide, index) => {
+            htmlStr += '<section class="slide ' + (index === 0 ? 'active' : '') + '">';
+            htmlStr += '<div class="page-content">';
+
+            if (slide.type === 'cover') {
+                htmlStr += '<div class="w-full max-w-md mb-12 glass-panel p-3 overflow-hidden group shadow-[0_0_60px_rgba(0,0,0,0.9)] no-hover"><img src="' + slide.poster + '" class="w-full h-[550px] object-cover opacity-90 transition-transform duration-1000 group-hover:scale-105 filter contrast-125 rounded-xl"></div>';
+                htmlStr += '<span class="text-xs font-bold tracking-[0.4em] uppercase text-gray-400 mb-6 border border-white/20 px-6 py-2 rounded-full bg-black/60 font-tech shadow-[0_0_20px_rgba(255,255,255,0.1)] backdrop-blur-md">WOLFFLIX Masterclass</span>';
+                htmlStr += '<h1 class="text-7xl md:text-9xl font-epic font-black mb-6 text-white uppercase tracking-widest drop-shadow-[0_0_30px_rgba(255,255,255,0.4)]">' + slide.title + '</h1>';
+                htmlStr += '<h2 class="text-3xl md:text-4xl font-ui font-light tracking-[0.3em] text-[#E50914] mb-16 drop-shadow-lg">' + slide.subtitle + '</h2>';
+                htmlStr += '<button onclick="nextSlide()" class="btn-glass px-14 py-5 text-xl">' + slide.btnText + '</button>';
+            } 
+            else if (slide.type === 'info') {
+                htmlStr += '<span class="font-tech text-xs tracking-[0.4em] uppercase text-red-500 mb-4">' + slide.subtitle + '</span>';
+                htmlStr += '<h1 class="font-epic text-5xl md:text-7xl font-black uppercase mb-16 text-white drop-shadow-[0_0_30px_rgba(255,255,255,0.2)]">' + slide.title + '</h1>';
+                htmlStr += '<div class="glass-panel p-16 md:p-20 max-w-5xl text-3xl md:text-5xl leading-relaxed text-gray-100 font-literary italic drop-shadow-xl no-hover">' + slide.content + '</div>';
+            }
+            else if (slide.type === 'oracle-intro') {
+                htmlStr += '<span class="font-tech text-xs tracking-[0.4em] uppercase text-[#D4AF37] mb-4">Warm-Up</span>';
+                htmlStr += '<h1 class="font-epic text-5xl md:text-8xl font-black uppercase mb-8 text-white drop-shadow-[0_0_30px_rgba(212,175,55,0.5)]">' + slide.title + '</h1>';
+                htmlStr += '<p class="font-ui text-gray-300 mb-16 text-2xl">' + slide.subtitle + '</p>';
+                htmlStr += '<button onclick="nextSlide(); renderOracle()" class="btn-glass px-12 py-5 text-xl bg-[#D4AF37]/20 border-[#D4AF37] shadow-[0_0_30px_rgba(212,175,55,0.3)] hover:bg-[#D4AF37] text-white">' + slide.btnText + '</button>';
+            }
+            else if (slide.type === 'oracle-interaction') {
+                htmlStr += '<span class="font-tech text-xs tracking-[0.4em] uppercase text-[#D4AF37] mb-4">The Oracle</span>';
+                htmlStr += '<h1 class="font-epic text-4xl md:text-6xl font-black uppercase mb-8 text-white drop-shadow-[0_0_20px_rgba(212,175,55,0.4)]">' + slide.title + '</h1>';
+                htmlStr += '<p class="font-ui text-gray-400 mb-16 text-xl" id="oracle-subtitle">' + slide.subtitle + '</p>';
+                
+                htmlStr += '<div class="oracle-scene"><div class="oracle-carousel" id="oracle-carousel">';
+                htmlStr += '</div></div>';
+                htmlStr += '<button onclick="spinOracle()" id="btn-spin" class="btn-glass px-12 py-4 mt-16 bg-black/60 border-[#D4AF37] shadow-[0_0_30px_rgba(212,175,55,0.3)] text-xl">Consult the Oracle</button>';
+                htmlStr += '<div id="oracle-result" class="glass-panel p-10 mt-12 max-w-4xl hidden w-full opacity-0 transition-opacity duration-1000 no-hover">';
+                htmlStr += '<h3 class="text-4xl font-ui font-bold text-white mb-8 leading-relaxed" id="oracle-q"></h3>';
+                htmlStr += '<p class="text-[#D4AF37] font-tech text-sm tracking-widest uppercase mb-4 drop-shadow-md">🗣️ Speaking Starter</p>';
+                htmlStr += '<p class="text-3xl font-literary italic text-gray-200 drop-shadow-md">I...</p>';
+                htmlStr += '</div>';
+            }
+            else if (slide.type === 'vocab-matcher') {
+                htmlStr += '<span class="font-tech text-xs tracking-[0.4em] uppercase text-red-500 mb-4">Lexicon</span>';
+                htmlStr += '<h1 class="font-epic text-5xl md:text-7xl font-black uppercase mb-6 text-white drop-shadow-xl">' + slide.title + '</h1>';
+                htmlStr += '<p class="font-ui text-gray-400 mb-12 text-xl">' + slide.subtitle + '</p>';
+                
+                htmlStr += '<div class="flex flex-col md:flex-row gap-12 w-full max-w-6xl">';
+                htmlStr += '<div class="flex-1 flex flex-col gap-6">';
+                slide.pairs.forEach(p => {
+                    htmlStr += '<div class="vocab-word glass-panel p-6 text-3xl font-epic font-bold text-center cursor-pointer border-2 border-transparent transition-all duration-300" onclick="selectWord(this, \'' + p.id + '\')">' + p.word + '</div>';
+                });
+                htmlStr += '</div>';
+                htmlStr += '<div class="flex-1 flex flex-col gap-6">';
+                let shuffled = [...slide.pairs].sort(() => Math.random() - 0.5);
+                shuffled.forEach(p => {
+                    htmlStr += '<div class="vocab-def glass-panel p-6 text-xl font-ui italic text-gray-200 cursor-pointer border-2 border-transparent transition-all duration-300" onclick="selectDef(this, \'' + p.id + '\')">' + p.def + '</div>';
+                });
+                htmlStr += '</div>';
+                htmlStr += '</div>';
+                
+                htmlStr += '<div class="w-full max-w-6xl mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">';
+                slide.pairs.forEach(p => {
+                    htmlStr += '<div id="fu-' + p.id + '" class="hidden glass-panel p-6 border-t-2 border-[#D4AF37] bg-[rgba(212,175,55,0.1)] no-hover transition-opacity animate-pulse">';
+                    htmlStr += '<span class="text-[#D4AF37] font-bold block mb-2 font-tech text-[10px] uppercase tracking-widest drop-shadow-md">🗣️ Follow-Up (' + p.word + ')</span>';
+                    htmlStr += '<p class="text-xl font-literary italic text-white drop-shadow-sm">' + p.fu + '</p>';
+                    htmlStr += '</div>';
+                });
+                htmlStr += '</div>';
+            }
+            else if (slide.type === 'grammar') {
+                htmlStr += '<span class="font-tech text-xs tracking-[0.4em] uppercase text-red-500 mb-4">Grammar Focus</span>';
+                htmlStr += '<h1 class="font-epic text-5xl md:text-8xl font-black uppercase mb-6 text-white drop-shadow-[0_0_30px_rgba(255,255,255,0.2)]">' + slide.title + '</h1>';
+                htmlStr += '<h2 class="text-2xl md:text-3xl font-ui text-gray-300 mb-16 italic">' + slide.subtitle + '</h2>';
+                htmlStr += '<div class="max-w-6xl w-full text-center text-gray-100 font-ui text-xl">' + slide.content + '</div>';
+            }
+            else if (slide.type === 'grammar-grid') {
+                htmlStr += '<span class="font-tech text-xs tracking-[0.4em] uppercase text-red-500 mb-4">Grammar Focus</span>';
+                htmlStr += '<h1 class="font-epic text-5xl md:text-8xl font-black uppercase mb-6 text-white drop-shadow-[0_0_30px_rgba(255,255,255,0.2)]">' + slide.title + '</h1>';
+                htmlStr += '<h2 class="text-2xl md:text-3xl font-ui text-gray-300 mb-12 italic">' + slide.subtitle + '</h2>';
+                htmlStr += '<p class="text-3xl mb-12 text-gray-200">' + slide.desc + '</p>';
+                htmlStr += '<div class="grid grid-cols-2 gap-8 max-w-5xl w-full">';
+                slide.verbs.forEach(v => {
+                    htmlStr += '<div class="glass-panel p-10 flex justify-between items-center text-3xl font-epic group hover:bg-[rgba(255,255,255,0.05)]">';
+                    htmlStr += '<span class="text-white drop-shadow-md">' + v.v + '</span>';
+                    htmlStr += '<span class="text-red-500 group-hover:scale-125 transition-transform duration-300">➔</span>';
+                    htmlStr += '<span class="text-white font-bold drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]">' + v.p + '</span>';
+                    htmlStr += '</div>';
+                });
+                htmlStr += '</div>';
+            }
+            else if (slide.type === 'grammar-challenge') {
+                htmlStr += '<span class="font-tech text-xs tracking-[0.4em] uppercase text-[#D4AF37] mb-4">' + slide.subtitle + '</span>';
+                htmlStr += '<h1 class="font-epic text-5xl md:text-8xl font-black uppercase mb-6 text-white drop-shadow-xl">' + slide.title + '</h1>';
+                htmlStr += '<p class="text-2xl text-gray-300 font-ui italic mb-12">' + slide.desc + '</p>';
+                htmlStr += '<div class="flex flex-col gap-8 w-full max-w-4xl">';
+                slide.errors.forEach(e => {
+                    htmlStr += '<div class="glass-panel p-8 flex flex-col group cursor-pointer no-hover border-l-4 border-red-500 hover:border-green-500 transition-colors" onclick="this.querySelector(\'.correction\').classList.toggle(\'hidden\')">';
+                    htmlStr += '<p class="text-4xl font-literary italic text-gray-300 line-through">' + e.bad + '</p>';
+                    htmlStr += '<div class="correction hidden mt-6 pt-6 border-t border-white/10">';
+                    htmlStr += '<span class="text-green-500 font-tech text-xs tracking-widest uppercase block mb-2">Correction</span>';
+                    htmlStr += '<p class="text-4xl font-epic font-bold text-white drop-shadow-[0_0_15px_rgba(16,185,129,0.5)]">' + e.good + '</p>';
+                    htmlStr += '</div></div>';
+                });
+                htmlStr += '</div>';
+            }
+            else if (slide.type === 'discussion') {
+                htmlStr += '<span class="font-tech text-xs tracking-[0.4em] uppercase text-red-500 mb-4">' + slide.title + '</span>';
+                htmlStr += '<h1 class="font-epic text-5xl md:text-8xl font-black uppercase mb-16 text-white drop-shadow-[0_0_40px_rgba(255,255,255,0.3)]">' + slide.subtitle + '</h1>';
+                htmlStr += '<div class="glass-panel p-16 w-full max-w-5xl relative overflow-hidden no-hover">';
+                htmlStr += '<div class="absolute top-0 right-0 p-12 opacity-10 text-9xl filter blur-[4px]">' + slide.emoji + '</div>';
+                htmlStr += '<p class="text-4xl md:text-5xl font-bold mb-16 leading-tight text-white font-ui relative z-10 drop-shadow-2xl">' + slide.question + '</p>';
+                htmlStr += '<div class="border-t border-white/20 pt-10 text-left relative z-10">';
+                htmlStr += '<p class="font-bold text-[#D4AF37] text-sm mb-6 tracking-widest uppercase font-tech drop-shadow-lg">🗣️ Speaking Starters</p>';
+                slide.prompts.forEach(p => { htmlStr += '<p class="italic text-2xl md:text-3xl font-literary text-gray-200 mb-4 drop-shadow-md hover:text-white transition-colors cursor-pointer">' + p + '</p>'; });
+                htmlStr += '</div></div>';
+            }
+            else if (slide.type === 'builder') {
+                htmlStr += '<span class="font-tech text-xs tracking-[0.4em] uppercase text-red-500 mb-4">Syntax Master</span>';
+                htmlStr += '<h1 class="font-epic text-5xl md:text-8xl font-black uppercase mb-6 text-white drop-shadow-[0_0_30px_rgba(255,255,255,0.2)]">' + slide.title + '</h1>';
+                htmlStr += '<p class="font-ui text-gray-300 mb-16 text-3xl italic">' + slide.subtitle + '</p>';
+                htmlStr += '<div class="max-w-5xl w-full flex flex-col gap-16 text-center">';
+                htmlStr += '<div class="builder-zone glass-panel p-10 min-h-[160px] no-hover" id="build-zone"><span class="text-gray-500 font-ui text-3xl">Drop words here...</span></div>';
+                htmlStr += '<div class="flex flex-wrap justify-center gap-6" id="word-bank">';
+                ['THE', 'DID', 'SEE', 'YOU', 'MONSTER', '?'].sort(() => Math.random() - 0.5).forEach(w => {
+                    htmlStr += '<div class="glass-block text-2xl" onclick="buildWord(this)">' + w + '</div>';
+                });
+                htmlStr += '</div>';
+                htmlStr += '<button class="btn-glass px-10 py-4 self-center mt-8 text-xl" onclick="resetBuilder()">Reset Board</button>';
+                htmlStr += '</div>';
+            }
+            else if (slide.type === 'video') {
+                htmlStr += '<span class="font-tech text-xs tracking-[0.4em] uppercase text-red-500 mb-4">' + slide.subtitle + '</span>';
+                htmlStr += '<h1 class="font-epic text-5xl md:text-8xl font-black uppercase mb-12 text-white drop-shadow-xl">' + slide.title + '</h1>';
+                htmlStr += '<div class="w-full max-w-6xl aspect-video glass-panel overflow-hidden p-3 shadow-[0_0_80px_rgba(0,0,0,0.8)] no-hover">';
+                htmlStr += '<iframe class="w-full h-full rounded-xl" src="https://www.youtube.com/embed/' + slide.videoId + '?rel=0&modestbranding=1&controls=1" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+                htmlStr += '</div>';
+            }
+            else if (slide.type === 'directors-cut') {
+                htmlStr += '<span class="font-tech text-xs tracking-[0.4em] uppercase text-red-500 mb-4">' + slide.subtitle + '</span>';
+                htmlStr += '<h1 class="font-epic text-5xl md:text-8xl font-black uppercase mb-6 text-white">' + slide.title + '</h1>';
+                htmlStr += '<div class="glass-panel p-12 md:p-20 max-w-6xl w-full text-left font-literary text-3xl md:text-4xl italic leading-loose text-gray-300 drop-shadow-2xl no-hover">';
+                slide.script.forEach(s => {
+                    htmlStr += '<div class="mb-12 border-l-4 border-transparent hover:border-red-500/50 pl-8 transition-colors group relative">';
+                    htmlStr += '<div class="flex flex-col md:flex-row md:justify-between md:items-start gap-6">';
+                    htmlStr += '<div class="flex-1 pr-6">';
+                    htmlStr += '<span class="font-tech text-xs text-gray-500 uppercase tracking-widest block mb-3">' + s.speaker + '</span>';
+                    htmlStr += '<span class="cursor-pointer bg-red-900/40 text-transparent hover:bg-red-800/60 transition-colors px-3 py-2 rounded-lg select-none inline-block leading-relaxed backdrop-blur-md" onclick="this.classList.remove(\'text-transparent\', \'bg-red-900/40\', \'hover:bg-red-800/60\', \'backdrop-blur-md\'); this.classList.add(\'drop-shadow-2xl\', \'text-white\'); this.onclick=null; this.parentElement.nextElementSibling.classList.remove(\'hidden\');">' + s.line + '</span>';
+                    htmlStr += '</div>';
+                    htmlStr += '<button class="hidden font-tech text-xs tracking-widest uppercase border border-red-500/50 text-red-500 px-6 py-3 rounded-lg hover:bg-red-500/10 flex-shrink-0 mt-4 md:mt-0 glass-panel !bg-[rgba(0,0,0,0.4)] hover:!bg-red-900/30" onclick="this.nextElementSibling.classList.toggle(\'hidden\')">Insight</button>';
+                    htmlStr += '<div class="hidden w-full md:w-96 flex-shrink-0 mt-6 md:mt-0 md:absolute md:-right-12 md:top-0 z-50 flex flex-col gap-4">';
+                    htmlStr += '<div class="p-8 bg-[rgba(15,15,18,0.95)] border border-white/20 rounded-2xl not-italic shadow-[0_40px_80px_rgba(0,0,0,0.95)] backdrop-blur-3xl relative">';
+                    htmlStr += '<button class="absolute top-5 right-5 text-gray-400 hover:text-white transition-colors text-2xl leading-none" onclick="this.closest(\'.z-50\').classList.add(\'hidden\')">✕</button>';
+                    htmlStr += '<span class="text-red-500 font-bold block mb-3 font-tech text-xs uppercase tracking-widest">' + s.insightTitle + '</span>';
+                    htmlStr += '<p class="text-xl font-ui text-gray-200 leading-relaxed mb-8">' + s.insightText + '</p>';
+                    htmlStr += '<div class="border-t border-white/15 pt-6 relative overflow-hidden">';
+                    htmlStr += '<div class="absolute top-0 right-0 p-3 opacity-10 text-6xl filter blur-[3px]">🗣️</div>';
+                    htmlStr += '<span class="text-[#D4AF37] font-bold block mb-3 font-tech text-xs uppercase tracking-widest drop-shadow-md">Follow-Up Prompt</span>';
+                    htmlStr += '<p class="text-xl font-literary italic text-white mb-2 drop-shadow-lg leading-relaxed">' + s.prompt + '</p>';
+                    htmlStr += '</div></div></div></div></div>';
+                });
+                htmlStr += '</div>';
+            }
+            else if (slide.type === 'quote') {
+                htmlStr += '<span class="font-tech text-xs tracking-[0.4em] uppercase text-red-500 mb-4">' + slide.subtitle + '</span>';
+                htmlStr += '<h1 class="font-epic text-5xl md:text-8xl font-black uppercase mb-16 text-white drop-shadow-[0_0_30px_rgba(255,255,255,0.2)]">' + slide.title + '</h1>';
+                htmlStr += '<div class="w-full max-w-6xl mx-auto glass-panel p-20 relative overflow-hidden border-t-4 border-red-500 no-hover">';
+                htmlStr += '<span class="absolute -top-12 -left-8 text-[20rem] text-white/5 font-epic leading-none blur-md">"</span>';
+                htmlStr += '<p class="text-6xl md:text-8xl font-bold font-literary leading-tight italic text-white drop-shadow-2xl relative z-10 text-center">"' + slide.quote + '"</p>';
+                htmlStr += '</div>';
+            }
+            else if (slide.type === 'wow') {
+                htmlStr += '<h1 class="text-7xl md:text-[10rem] font-epic font-black mb-8 text-white uppercase tracking-widest drop-shadow-[0_0_80px_rgba(229,9,20,0.8)] text-center leading-none">' + slide.title + '</h1>';
+                htmlStr += '<h2 class="text-3xl md:text-5xl font-ui font-light tracking-[0.3em] text-[#D4AF37] mb-20 drop-shadow-xl text-center">' + slide.subtitle + '</h2>';
+                htmlStr += '<button onclick="triggerWow(); nextSlide()" class="btn-glass px-20 py-8 text-3xl shadow-[0_0_60px_rgba(229,9,20,0.6)]">' + slide.btnText + '</button>';
+            }
+            else if (slide.type === 'end') {
+                htmlStr += '<span class="font-tech text-xs tracking-[0.4em] uppercase text-[#D4AF37] mb-4">' + slide.subtitle + '</span>';
+                htmlStr += '<h1 class="font-epic text-6xl md:text-9xl font-black uppercase mb-16 text-white drop-shadow-[0_0_50px_rgba(212,175,55,0.6)] text-center">' + slide.title + '</h1>';
+                htmlStr += '<div class="glass-panel p-16 max-w-5xl mb-16 border-t-4 border-[#D4AF37] no-hover">';
+                htmlStr += '<p class="text-4xl font-ui text-gray-100 leading-relaxed text-center drop-shadow-xl">' + slide.content + '</p>';
+                htmlStr += '</div>';
+                htmlStr += '<button class="btn-glass px-16 py-6 text-2xl bg-[#D4AF37]/30 border-[#D4AF37] shadow-[0_0_50px_rgba(212,175,55,0.5)] hover:bg-[#D4AF37] hover:shadow-[0_0_80px_rgba(212,175,55,0.8)]" onclick="location.reload()">' + slide.btnText + '</button>';
+            }
+
+            htmlStr += '</div></section>';
+        });
+        
+        container.innerHTML += htmlStr;
+
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progress-fill');
+        const indicator = document.getElementById('page-indicator');
+
+        function updateNav() {
+            slides.forEach((s, i) => {
+                if (i === currentSlide) {
+                    s.classList.add('active');
+                } else {
+                    s.classList.remove('active');
+                }
+            });
+            
+            const progress = (currentSlide / (slides.length - 1)) * 100;
+            progressBar.style.width = progress + '%';
+            
+            indicator.innerText = String(currentSlide + 1).padStart(2, '0') + ' / ' + slides.length;
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateNav();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateNav();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            else if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        function triggerWow() {
+            document.querySelector('.orb-1').style.background = '#ff0000';
+            document.querySelector('.orb-2').style.background = '#4a0000';
+            document.querySelector('.glass-layer').style.backdropFilter = 'blur(100px)';
+            document.querySelector('.epic-bg').style.filter = 'contrast(1.5) brightness(0.6) grayscale(0.5)';
+        }
+        
+        // Oracle Logic
+        let oracleAngle = 0;
+        
+        function renderOracle() {
+            const carousel = document.getElementById('oracle-carousel');
+            let html = '';
+            
+            if (oracleQuestions.length === 0) {
+                carousel.innerHTML = '<h3 class="text-3xl font-epic text-gray-400">The Oracle is silent.</h3>';
+                document.getElementById('btn-spin').classList.add('hidden');
+                return;
+            }
+
+            const angleStep = 360 / oracleQuestions.length;
+            oracleQuestions.forEach((q, i) => {
+                let angle = i * angleStep;
+                html += '<div class="oracle-card glass-panel front" style="transform: rotateY(' + angle + 'deg) translateZ(280px)">';
+                html += '<h3 class="text-4xl font-epic font-bold text-white leading-tight drop-shadow-xl">?</h3>';
+                html += '</div>';
+            });
+            carousel.innerHTML = html;
+        }
+
+        function spinOracle() {
+            if (oracleQuestions.length === 0) return;
+            
+            const btn = document.getElementById('btn-spin');
+            btn.style.pointerEvents = 'none';
+            btn.style.opacity = '0.5';
+
+            let extraSpins = 360 * 3;
+            let randomIndex = Math.floor(Math.random() * oracleQuestions.length);
+            let angleStep = 360 / oracleQuestions.length;
+            
+            oracleAngle -= (extraSpins + randomIndex * angleStep);
+            
+            const carousel = document.getElementById('oracle-carousel');
+            carousel.style.transition = 'transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1)';
+            carousel.style.transform = 'rotateY(' + oracleAngle + 'deg)';
+            
+            const resultBox = document.getElementById('oracle-result');
+            resultBox.classList.remove('opacity-100');
+            resultBox.classList.add('opacity-0', 'hidden');
+            
+            setTimeout(() => {
+                let normalizedAngle = Math.abs(oracleAngle % 360);
+                let index = Math.round(normalizedAngle / angleStep) % oracleQuestions.length;
+                let actualIndex = (oracleQuestions.length - index) % oracleQuestions.length;
+                
+                document.getElementById('oracle-q').innerText = oracleQuestions[actualIndex];
+                
+                resultBox.classList.remove('hidden');
+                setTimeout(() => resultBox.classList.remove('opacity-0'), 50);
+                setTimeout(() => resultBox.classList.add('opacity-100'), 100);
+                
+                setTimeout(() => {
+                    oracleQuestions.splice(actualIndex, 1);
+                    oracleAngle = 0; 
+                    carousel.style.transition = 'none';
+                    carousel.style.transform = 'rotateY(0deg)';
+                    renderOracle();
+                    
+                    btn.style.pointerEvents = 'auto';
+                    btn.style.opacity = '1';
+                }, 4000);
+
+            }, 1200);
+        }
+        
+        // Vocab Matcher Logic
+        let selectedWord = null;
+        function selectWord(el, id) {
+            if(el.classList.contains('matched')) return;
+            document.querySelectorAll('.vocab-word').forEach(w => {
+                w.classList.remove('border-blue-500', 'scale-110');
+            });
+            el.classList.add('border-blue-500', 'scale-110');
+            selectedWord = { el: el, id: id };
+        }
+
+        function selectDef(el, id) {
+            if(el.classList.contains('matched') || !selectedWord) return;
+            
+            if (selectedWord.id === id) {
+                el.classList.add('!bg-green-500/20', '!border-green-500', 'matched');
+                selectedWord.el.classList.add('!bg-green-500/20', '!border-green-500', 'matched');
+                selectedWord.el.classList.remove('border-blue-500', 'scale-110');
+                
+                document.getElementById('fu-' + id).classList.remove('hidden');
+                selectedWord = null;
+                new Audio('https://cdn.pixabay.com/download/audio/2021/08/04/audio_bb630cc098.mp3?filename=success-1-6297.mp3').play().catch(e=>e);
+            } else {
+                el.classList.add('!border-red-500', 'animate-shake');
+                selectedWord.el.classList.add('!border-red-500', 'animate-shake');
+                
+                setTimeout(() => {
+                    el.classList.remove('!border-red-500', 'animate-shake');
+                    selectedWord.el.classList.remove('!border-red-500', 'animate-shake');
+                    selectedWord.el.classList.remove('border-blue-500', 'scale-110');
+                    selectedWord = null;
+                }, 600);
+            }
+        }
+
+        // Glass Builder Logic
+        let builtWords = [];
+        const correctSentence = "DID YOU SEE THE MONSTER ?";
+        function buildWord(el) {
+            if (el.classList.contains('used')) return;
+            el.classList.add('used');
+            builtWords.push(el.innerText);
+            renderBuilder();
+        }
+        function renderBuilder() {
+            const zone = document.getElementById('build-zone');
+            if (builtWords.length === 0) {
+                zone.innerHTML = '<span class="text-gray-500 font-ui text-3xl">Drop words here...</span>';
+                zone.classList.remove('success');
+                return;
+            }
+            zone.innerHTML = builtWords.map(w => '<div class="glass-block !cursor-default !transform-none !hover:bg-[rgba(255,255,255,0.1)]">' + w + '</div>').join('');
+            
+            if (builtWords.join(' ') === correctSentence) {
+                zone.classList.add('success');
+                new Audio('https://cdn.pixabay.com/download/audio/2021/08/04/audio_bb630cc098.mp3?filename=success-1-6297.mp3').play().catch(e=>console.log(e));
+            }
+        }
+        function resetBuilder() {
+            builtWords = [];
+            renderBuilder();
+            document.querySelectorAll('#word-bank .glass-block').forEach(el => el.classList.remove('used'));
+        }
+
+        updateNav();
+    </script>
+</body>
+</html>
